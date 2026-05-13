@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogiColor MyE - Sistema Logístico</title>
+    
+    <!-- Librerías de Google Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        :root { --blue: #0081C9; --gold: #FFCE00; --dark: #333; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; padding: 20px; color: var(--dark); }
+        .header { background: var(--blue); color: white; padding: 20px; text-align: center; border-radius: 15px; margin-bottom: 20px; }
+        .container { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2 { border-bottom: 2px solid var(--gold); padding-bottom: 5px; color: var(--blue); }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input, select, button { width: 100%; padding: 12px; margin-top: 5px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background: var(--gold); color: var(--dark); font-weight: bold; cursor: pointer; border: none; font-size: 16px; transition: 0.3s; }
+        button:active { background: #e6ba00; transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div style="font-size: 30px;">☀️ <b>MyE</b></div>
+        <h1>LogiColor MyE</h1>
+    </div>
+
+    <div class="container">
+        <h2>📥 Carga de Mercadería</h2>
+        <label>Producto:</label>
+        <input type="text" id="prod" placeholder="Ej: Zapallos">
+
+        <label>Color del Estante:</label>
+        <select id="color">
+            <option value="yellow">Amarillo (Verduras)</option>
+            <option value="blue">Azul (Electro)</option>
+            <option value="green">Verde (Herramientas)</option>
+            <option value="purple">Violeta (Limpieza)</option>
+        </select>
+
+        <label>N° de Posición:</label>
+        <input type="number" id="pos" placeholder="Ej: 1">
+
+        <label>Fecha de Vencimiento:</label>
+        <input type="date" id="venc">
+
+        <button onclick="guardar()">GUARDAR EN NUBE</button>
+    </div>
+
+    <script>
+        // Configuración de tu Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBdvPgqdKgHm8Z_cfgLGU9c-1Jid23NSu4",
+            authDomain: "logicolor-mye.firebaseapp.com",
+            projectId: "logicolor-mye",
+            storageBucket: "logicolor-mye.firebasestorage.app",
+            messagingSenderId: "603512440164",
+            appId: "1:603512440164:web:d23e276040d3e927ff2671",
+            measurementId: "G-F8GC0WGKHT"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Función para guardar
+        async function guardar() {
+            const prod = document.getElementById('prod').value;
+            const color = document.getElementById('color').value;
+            const pos = document.getElementById('pos').value;
+            const venc = document.getElementById('venc').value;
+
+            if(!prod || !pos) {
+                return alert("Por favor, completá Producto y Posición");
+            }
+
+            try {
+                // AQUÍ ESTÁ LA CORRECCIÓN: Todo en una sola línea
+                await db.collection("inventario").add({
+                    producto: prod,
+                    color: color,
+                    posicion: parseInt(pos),
+                    vencimiento: venc,
+                    fecha: new Date()
+                });
+                
+                alert("¡Sincronizado con LogiColor MyE!");
+                
+                // Limpiar campos
+                document.getElementById('prod').value = "";
+                document.getElementById('pos').value = "";
+            } catch (error) {
+                alert("Error al conectar: " + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
